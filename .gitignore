@@ -1,0 +1,19 @@
+# Ignore everything by default
+*
+
+# Allow only specific files/folders
+!resume_parser.sh
+!.gitignore
+
+# Allow resumes folder, but ignore its contents
+!resumes/
+resumes/*
+
+
+# Explicitly ignore output folders
+converted/
+anon_resumes/
+
+# Ignore generated files
+summary.csv
+skills.txt
