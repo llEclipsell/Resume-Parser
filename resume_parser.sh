@@ -5,19 +5,13 @@
 # sudo apt install poppler-utils
 # sudo apt install pandoc
 
-# Update your package list(if errors pops up, then install again):
-# sudo apt update
-
 INPUT_DIR="resumes"
 TEMP_DIR="converted"
 OUTPUT_CSV="summary.csv"
 SKILL_FILE="skills.txt"
-ANON_DIR="anon_resumes"
 
 mkdir -p "$TEMP_DIR"
-mkdir -p "$ANON_DIR"
 
-# Predefined skills list
 cat <<EOF > $SKILL_FILE
 python
 java
@@ -34,10 +28,8 @@ react
 node
 EOF
 
-# CSV Header
 echo "Candidate,Email,Phone,Skills" > "$OUTPUT_CSV"
 
-# Convert ANY file → .txt inside TEMP_DIR
 convert_to_text() {
     input="$1"
     base=$(basename "$input")
@@ -65,7 +57,6 @@ convert_to_text() {
     echo "$output"
 }
 
-# Process each file
 for file in "$INPUT_DIR"/*; do
     
     converted=$(convert_to_text "$file")
@@ -76,15 +67,12 @@ for file in "$INPUT_DIR"/*; do
     filename=$(basename "$converted" .txt)
     echo "Processing $filename ..."
 
-    # Extract Email
     EMAIL=$(grep -Eo "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,4}" "$converted" \
         | head -n 1)
 
-    # Extract Phone
     PHONE=$(grep -Eo "(\+91[- ]?)?[0-9]{10}|[0-9]{3}[- )][0-9]{3}[- ]?[0-9]{4}" \
         "$converted" | head -n 1)
 
-    # Extract Skills
     SKILLS_FOUND=""
     while read skill; do
         if grep -iq "$skill" "$converted"; then
@@ -94,16 +82,10 @@ for file in "$INPUT_DIR"/*; do
 
     [ -z "$SKILLS_FOUND" ] && SKILLS_FOUND="None"
 
-    # Add row to CSV
     echo "$filename,$EMAIL,$PHONE,$SKILLS_FOUND" >> "$OUTPUT_CSV"
-
-    # Anonymize Name
-    sed "1s/.*/Candidate_$filename/" "$converted" \
-        > "$ANON_DIR/${filename}_anon.txt"
 
 done
 
-# Skill Frequency using awk
 echo
 echo "Skill Frequency Breakdown:"
 echo "---------------------------"
